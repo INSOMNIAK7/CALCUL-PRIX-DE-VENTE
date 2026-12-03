@@ -43,7 +43,7 @@ header span{color:#fff;font-family:var(--cond);font-weight:600;letter-spacing:.0
 .inp input{flex:1;border:0;outline:0;font:600 18px var(--sans);color:var(--ink);background:transparent;min-width:0;text-align:right}
 .inp input.txt{text-align:left;font-size:18px;font-weight:500}
 .inp b{font:600 16px var(--sans);margin-left:8px;color:var(--grey)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .seg button{height:42px;border:1.5px solid var(--ink);background:#fff;font:700 18px var(--cond);color:var(--ink);cursor:pointer;transition:all .15s}
 .seg button.on{background:var(--ink);color:#fff}
 .sub{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--grey)}
@@ -56,6 +56,7 @@ header span{color:#fff;font-family:var(--cond);font-weight:600;letter-spacing:.0
 .btn{height:42px;border:1.5px solid var(--ink);background:#fff;font:700 14px var(--cond);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
 .btn.primary{background:var(--ink);color:#fff}
 .btn:active,.seg button:active{transform:scale(.98)}
+.ht{font-style:normal}
 .hist{background:#fff;padding:14px 16px}
 .hist h2{font-family:var(--cond);font-weight:700;font-size:17px;text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
 .hist h2 button{border:0;background:none;font:600 13px var(--sans);color:var(--grey);text-decoration:underline;cursor:pointer}
@@ -86,23 +87,23 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 
   <section class="card">
     <div class="field">
-      <label class="lbl" for="pa">Prix d'achat</label>
+      <label class="lbl" for="pa">Prix d'achat <i class="ht">HT</i></label>
       <div class="inp"><input id="pa" type="text" inputmode="decimal" placeholder="0,00"><b>€</b></div>
     </div>
     <div class="field">
-      <label class="lbl" for="fp">Frais de port</label>
+      <label class="lbl" for="fp">Frais de port <i class="ht">HT</i></label>
       <div class="inp"><input id="fp" type="text" inputmode="decimal" placeholder="0,00"><b>€</b></div>
     </div>
     <div class="sub"><span>Montant avec frais de port</span><strong id="o1">0,00 €</strong></div>
     <div class="field" style="border-bottom:1px solid var(--line)">
       <span class="lbl">Marge sur la pièce</span>
-      <div class="seg"><button id="m40" class="on" type="button">40 %</button><button id="m50" type="button">50 %</button></div>
+      <div class="seg"><button id="m40" class="on" type="button">40 %</button><button id="m50" type="button">50 %</button><button id="m833" type="button" style="font-size:15px">Famille 833</button></div>
     </div>
     <div class="sub" style="border:0;padding-bottom:0"><span>Montant de la marge</span><strong id="o2">0,00 €</strong></div>
   </section>
 
   <section class="total">
-    <span class="t">Total</span>
+    <span class="t">Total <i class="ht ht-w">HT</i></span>
     <span class="v" id="tot">0,00 €</span>
   </section>
 
@@ -116,14 +117,14 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
     <div id="list"></div>
   </section>
 
-  <footer>Total = prix d'achat + marge sur la pièce + frais de port</footer>
+  <footer>Total HT = prix d'achat HT + marge sur la pièce + frais de port HT</footer>
 </main>
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var marge=0.4, KEY="rt-prix-vente-hist";
+  var F833=1.42, marge=0.4, KEY="rt-prix-vente-hist";
   var fmt=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
   function num(v){v=String(v).replace(/\s/g,"").replace(",",".");var n=parseFloat(v);return isFinite(n)?n:0}
   function calc(){
@@ -137,6 +138,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
     marge=v;
     $("m40").classList.toggle("on",v===0.4);
     $("m50").classList.toggle("on",v===0.5);
+    $("m833").classList.toggle("on",v===F833);
     calc();
   }
   function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
@@ -149,13 +151,14 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
     L.innerHTML=h.map(function(x,i){
       var d=new Date(x.d);
       return '<div class="row" data-i="'+i+'"><div class="l"><div class="n">'+d.toLocaleDateString("fr-FR")+' à '+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+'</div>'+
-        '<div class="d">Achat '+fmt.format(x.a)+' · Port '+fmt.format(x.p)+' · '+Math.round(x.m*100)+' %</div></div><div class="r">'+fmt.format(x.t)+'</div>'+
+        '<div class="d">Achat '+fmt.format(x.a)+' · Port '+fmt.format(x.p)+' · '+(x.m===F833?'Famille 833':Math.round(x.m*100)+' %')+'</div></div><div class="r">'+fmt.format(x.t)+'</div>'+
         '<button class="x" aria-label="Supprimer" data-del="'+i+'">×</button></div>';
     }).join("");
   }
   ["pa","fp"].forEach(function(id){$(id).addEventListener("input",calc)});
   $("m40").onclick=function(){setMarge(0.4)};
   $("m50").onclick=function(){setMarge(0.5)};
+  $("m833").onclick=function(){setMarge(F833)};
   $("reset").onclick=function(){$("pa").value="";$("fp").value="";calc();$("pa").focus()};
   $("save").onclick=function(){
     var r=calc();
