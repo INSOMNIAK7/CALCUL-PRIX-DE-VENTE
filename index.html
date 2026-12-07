@@ -96,14 +96,14 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
     </div>
     <div class="sub"><span>Montant avec frais de port</span><strong id="o1">0,00 €</strong></div>
     <div class="field" style="border-bottom:1px solid var(--line)">
-      <span class="lbl">Marge sur la pièce</span>
+      <span class="lbl">Marge</span>
       <div class="seg"><button id="m40" class="on" type="button">40 %</button><button id="m50" type="button">50 %</button><button id="m833" type="button" style="font-size:15px">Famille 833</button></div>
     </div>
     <div class="sub" style="border:0;padding-bottom:0"><span>Montant de la marge</span><strong id="o2">0,00 €</strong></div>
   </section>
 
   <section class="total">
-    <span class="t">Total <i class="ht ht-w">HT</i></span>
+    <span class="t">Prix public <i class="ht">HT</i></span>
     <span class="v" id="tot">0,00 €</span>
   </section>
 
@@ -117,7 +117,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
     <div id="list"></div>
   </section>
 
-  <footer>Total HT = prix d'achat HT + marge sur la pièce + frais de port HT</footer>
+  <footer>Prix public HT = (prix d'achat HT + frais de port HT) ÷ 0,60 (40 %) ou ÷ 0,50 (50 %) ou × 2,42 (famille 833)</footer>
 </main>
 <div class="toast" id="toast"></div>
 
@@ -125,10 +125,11 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 (function(){
   var $=function(id){return document.getElementById(id)};
   var F833=1.42, marge=0.4, KEY="rt-prix-vente-hist";
+  function prixPiece(a,k){return k===0.4?a/0.60:k===0.5?a/0.50:a*2.42}
   var fmt=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
   function num(v){v=String(v).replace(/\s/g,"").replace(",",".");var n=parseFloat(v);return isFinite(n)?n:0}
   function calc(){
-    var a=num($("pa").value),p=num($("fp").value),m=a*marge,t=a+m+p;
+    var a=num($("pa").value),p=num($("fp").value),t=prixPiece(a+p,marge),m=t-(a+p);
     $("o1").textContent=fmt.format(a+p);
     $("o2").textContent=fmt.format(m);
     $("tot").textContent=fmt.format(t);
